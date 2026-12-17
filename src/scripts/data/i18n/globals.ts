@@ -396,7 +396,7 @@ export const homePage = (img: ImageIds): Record<Locale, Doc> => ({
       eyebrow: 'Neslanovac · Split',
       title: 'Župa sv. Marka Evanđelista',
       subtitle:
-        'Župna zajednica na splitskom Neslanovcu od 1994. godine. Dobro došli na svetu misu — nedjeljom u 9, 11 i 20 sati, radnim danom u 19 sati.',
+        'Župa sv. Marka Evanđelista na Neslanovcu u Splitu, osnovana 1994. u Splitsko-makarskoj nadbiskupiji. Svete mise nedjeljom su u 9, 11 i 20 sati, radnim danom u 19 sati — dobro došli!',
       primaryCta: { label: 'Župne vijesti', href: '/vijesti/' },
       secondaryCta: { label: 'Kontakt', href: '/kontakt/' },
       showSchedule: true,
@@ -442,7 +442,7 @@ export const homePage = (img: ImageIds): Record<Locale, Doc> => ({
       eyebrow: 'Neslanovac · Split',
       title: 'Parish of St Mark the Evangelist',
       subtitle:
-        'A parish community in Neslanovac, Split, since 1994. You are welcome at Holy Mass — on Sundays at 9, 11 and 20, on weekdays at 19.',
+        'The Parish of St Mark the Evangelist in Neslanovac, Split, founded in 1994 in the Archdiocese of Split-Makarska. Holy Mass is celebrated on Sundays at 9, 11 and 20, and on weekdays at 19 — all are welcome.',
       primaryCta: { label: 'Parish news', href: '/vijesti/' },
       secondaryCta: { label: 'Contact', href: '/kontakt/' },
       showSchedule: true,
@@ -488,7 +488,7 @@ export const homePage = (img: ImageIds): Record<Locale, Doc> => ({
       eyebrow: 'Neslanovac · Spalato',
       title: 'Parrocchia di San Marco Evangelista',
       subtitle:
-        'Una comunità parrocchiale a Neslanovac, Spalato, dal 1994. Benvenuti alla Santa Messa — la domenica alle 9, 11 e 20, nei giorni feriali alle 19.',
+        'Parrocchia di San Marco Evangelista a Neslanovac, Spalato, fondata nel 1994 nell’Arcidiocesi di Spalato-Macarsca. Le Sante Messe si celebrano la domenica alle 9, 11 e 20 e nei giorni feriali alle 19 — benvenuti.',
       primaryCta: { label: 'Notizie', href: '/vijesti/' },
       secondaryCta: { label: 'Contatti', href: '/kontakt/' },
       showSchedule: true,
@@ -534,7 +534,7 @@ export const homePage = (img: ImageIds): Record<Locale, Doc> => ({
       eyebrow: 'Neslanovac · Split',
       title: 'Parafia św. Marka Ewangelisty',
       subtitle:
-        'Wspólnota parafialna w Neslanovcu w Splicie od 1994 roku. Zapraszamy na Mszę świętą — w niedziele o 9, 11 i 20, w dni powszednie o 19.',
+        'Parafia św. Marka Ewangelisty w Neslanovcu w Splicie, założona w 1994 roku w Archidiecezji splicko-makarskiej. Msze święte w niedziele o 9, 11 i 20, w dni powszednie o 19 — serdecznie zapraszamy.',
       primaryCta: { label: 'Aktualności', href: '/vijesti/' },
       secondaryCta: { label: 'Kontakt', href: '/kontakt/' },
       showSchedule: true,

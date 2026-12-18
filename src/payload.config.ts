@@ -205,6 +205,10 @@ export default buildConfig({
    * 10 is safe: the transaction pooler hands connections back after each
    * query, so idle client slots cost Supabase nothing. Timeouts are short so a
    * saturated pooler surfaces as a fast error rather than a 30s hang.
+   *
+   * Migrations are the exception and do NOT come through here: the build runs
+   * `scripts/migrate.mjs`, which swaps the port for session mode and retries a
+   * busy pooler. See the note at the top of that file.
    */
   db: postgresAdapter({
     schemaName: 'payload',

@@ -1054,79 +1054,92 @@ export const schedulePage = (img: ImageIds): Record<Locale, Doc> => ({
 /*
  * A factual draft: every statement describes what the website verifiably does
  * (see the privacy audit) — no analytics, no tracking cookies, the contact form
- * via Resend, WhatsApp on request, the map only on click, hosting logs. Points
- * that are the parish's own decision (how long messages are kept, the
- * supervisory authority under the Church's data-protection rules) are written
- * generically and must be confirmed by the parish before launch.
+ * via Resend, WhatsApp on request, the Google map that loads with the contact
+ * page, hosting logs. Points that are the parish's own decision (how long
+ * messages are kept, the supervisory authority under the Church's
+ * data-protection rules) are written generically and must be confirmed by the
+ * parish before launch.
+ *
+ * The map section carries the weight here. The map is no longer click-to-load,
+ * so the visitor never consents to it: the notice has to say outright who
+ * receives what, name the legitimate interest it is loaded under, mention the
+ * transfer to the United States, and point to the address printed on the same
+ * page for anyone who would rather not load it at all. A lawyer, or whoever
+ * handles data protection for the parish, should read this section in
+ * particular before launch.
  */
 const privacyBody = {
   hr: richDocument(
     { heading: 'Tko obrađuje podatke' },
     'Voditelj obrade je Župa sv. Marka Evanđelista, Hercegovačka 157, 21000 Split, telefon (021) 367-422. Za sva pitanja o vašim podacima obratite se župnom uredu.',
     { heading: 'Što ova stranica ne radi' },
-    'Stranica ne koristi kolačiće za praćenje ni alate za analitiku, ne prikazuje oglase i ne bilježi kako se krećete po njoj. Sama stranica ne postavlja nikakve kolačiće.',
+    'Stranica ne koristi kolačiće za praćenje ni alate za analitiku, ne prikazuje oglase i ne bilježi kako se krećete po njoj. Sama ne postavlja nikakve kolačiće — jedina iznimka je karta Google Maps na stranici Kontakt, opisana niže.',
     { heading: 'Kada nam se sami javite' },
     'E-mail obrazac: prikupljamo ime i prezime, e-mail adresu i poruku koju napišete. Koristimo ih isključivo kako bismo vam odgovorili. Poruka se župnom uredu dostavlja e-poštom putem usluge Resend.',
     'WhatsApp: odaberete li WhatsApp, vaša se poruka otvara u aplikaciji WhatsApp, a daljnja komunikacija odvija se ondje, prema pravilima privatnosti WhatsAppa.',
     { heading: 'Karta' },
-    'Karta na stranici Kontakt ne učitava se sama. Tek kad je odaberete prikazati, učitava se s usluge Google Maps; tada Google prima vašu IP adresu i može postaviti vlastite kolačiće prema svojim pravilima privatnosti.',
+    'Stranica Kontakt prikazuje kartu s usluge Google Maps (Google Ireland Limited). Karta se učitava zajedno sa stranicom, bez posebnog pitanja; pri učitavanju Google prima vašu IP adresu, podatke o pregledniku i uređaju te može postaviti vlastite kolačiće, sve prema vlastitim pravilima privatnosti (policies.google.com/privacy). Time se podaci mogu prenijeti i izvan Europskoga gospodarskog prostora, u Sjedinjene Američke Države.',
+    'Kartu učitavamo na temelju legitimnog interesa (čl. 6. st. 1. t. (f) Opće uredbe o zaštiti podataka) — da posjetitelj jednostavno pronađe crkvu i župni ured. Ne želite li da Google primi vaše podatke, karta se ne mora učitati: adresa i upute nalaze se ispisani na istoj stranici, a preglednik ili njegov dodatak mogu blokirati učitavanje karte.',
     { heading: 'Tehnički podaci' },
     'Kao i kod svake mrežne stranice, poslužitelji koji je isporučuju (Vercel i Supabase) pri posjetu bilježe tehničke podatke poput IP adrese i vremena pristupa, radi sigurnosti i ispravnog rada stranice.',
     { heading: 'Koliko dugo čuvamo podatke' },
     'Poruke koje nam pošaljete čuvamo onoliko dugo koliko je potrebno da vam odgovorimo i nastavimo započetu komunikaciju.',
     { heading: 'Vaša prava' },
-    'Možete zatražiti uvid u svoje podatke, njihov ispravak ili brisanje, javljanjem župnom uredu. Imate i pravo podnijeti pritužbu nadležnom nadzornom tijelu za zaštitu osobnih podataka.',
+    'Možete zatražiti uvid u svoje podatke, njihov ispravak, brisanje ili ograničenje obrade, javljanjem župnom uredu. Budući da kartu učitavamo na temelju legitimnog interesa, imate i pravo na prigovor toj obradi. Imate i pravo podnijeti pritužbu nadležnom nadzornom tijelu za zaštitu osobnih podataka.',
   ),
   en: richDocument(
     { heading: 'Who processes your data' },
     'The controller is the Parish of St Mark the Evangelist, Hercegovačka 157, 21000 Split, Croatia, phone +385 21 367 422. For any question about your data, please contact the parish office.',
     { heading: 'What this website does not do' },
-    'The website uses no tracking cookies or analytics tools, shows no advertising and does not record how you move around it. The website itself sets no cookies.',
+    'The website uses no tracking cookies or analytics tools, shows no advertising and does not record how you move around it. It sets no cookies of its own — the one exception is the Google map on the Contact page, described below.',
     { heading: 'When you contact us' },
     'E-mail form: we collect your name, e-mail address and the message you write, and use them only to reply to you. The message is delivered to the parish office by e-mail through the Resend service.',
     'WhatsApp: if you choose WhatsApp, your message opens in the WhatsApp app and the conversation continues there, under WhatsApp\'s privacy policy.',
     { heading: 'The map' },
-    'The map on the Contact page does not load by itself. Only when you choose to show it is it loaded from Google Maps; Google then receives your IP address and may set its own cookies under its privacy policy.',
+    'The Contact page shows a map served by Google Maps (Google Ireland Limited). It loads together with the page, without a separate prompt; as it loads, Google receives your IP address, browser and device data, and may set its own cookies, all under its own privacy policy (policies.google.com/privacy). This may also transfer data outside the European Economic Area, to the United States.',
+    'We load the map on the basis of our legitimate interest (Art. 6(1)(f) GDPR) — helping visitors find the church and the parish office. If you would rather Google did not receive your data, you do not need the map: the address and directions are written out on the same page, and your browser or a browser extension can block the map from loading.',
     { heading: 'Technical data' },
     'As with any website, the servers that deliver it (Vercel and Supabase) record technical data such as your IP address and the time of access, for security and to keep the website running.',
     { heading: 'How long we keep data' },
     'We keep the messages you send us for as long as needed to reply to you and continue the conversation.',
     { heading: 'Your rights' },
-    'You can ask to see, correct or delete your data by contacting the parish office. You also have the right to lodge a complaint with the competent data protection supervisory authority.',
+    'You can ask to see, correct, delete or restrict the processing of your data by contacting the parish office. Because the map is loaded on the basis of legitimate interest, you also have the right to object to that processing. You have the right to lodge a complaint with the competent data protection supervisory authority.',
   ),
   it: richDocument(
     { heading: 'Chi tratta i dati' },
     'Il titolare del trattamento è la Parrocchia di San Marco Evangelista, Hercegovačka 157, 21000 Spalato, Croazia, telefono +385 21 367 422. Per qualsiasi domanda sui vostri dati rivolgetevi all\'ufficio parrocchiale.',
     { heading: 'Che cosa questo sito non fa' },
-    'Il sito non utilizza cookie di tracciamento né strumenti di analisi, non mostra pubblicità e non registra come vi muovete al suo interno. Il sito stesso non imposta alcun cookie.',
+    'Il sito non utilizza cookie di tracciamento né strumenti di analisi, non mostra pubblicità e non registra come vi muovete al suo interno. Non imposta cookie propri — l\'unica eccezione è la mappa di Google nella pagina Contatti, descritta più avanti.',
     { heading: 'Quando ci contattate' },
     'Modulo e-mail: raccogliamo nome e cognome, indirizzo e-mail e il messaggio che scrivete, e li usiamo solo per rispondervi. Il messaggio viene recapitato all\'ufficio parrocchiale via e-mail tramite il servizio Resend.',
     'WhatsApp: se scegliete WhatsApp, il vostro messaggio si apre nell\'app WhatsApp e la conversazione prosegue lì, secondo l\'informativa sulla privacy di WhatsApp.',
     { heading: 'La mappa' },
-    'La mappa nella pagina Contatti non si carica da sola. Solo quando scegliete di visualizzarla viene caricata da Google Maps; Google riceve allora il vostro indirizzo IP e può impostare propri cookie secondo la sua informativa sulla privacy.',
+    'La pagina Contatti mostra una mappa fornita da Google Maps (Google Ireland Limited). Si carica insieme alla pagina, senza una richiesta a parte; durante il caricamento Google riceve il vostro indirizzo IP, i dati del browser e del dispositivo e può impostare propri cookie, secondo la propria informativa sulla privacy (policies.google.com/privacy). Ciò può comportare anche un trasferimento di dati al di fuori dello Spazio economico europeo, negli Stati Uniti.',
+    'Carichiamo la mappa sulla base del nostro legittimo interesse (art. 6, par. 1, lett. f, GDPR): permettere ai visitatori di trovare facilmente la chiesa e l\'ufficio parrocchiale. Se preferite che Google non riceva i vostri dati, la mappa non è necessaria: l\'indirizzo e le indicazioni sono riportati per esteso nella stessa pagina e il browser, o una sua estensione, può impedirne il caricamento.',
     { heading: 'Dati tecnici' },
     'Come per qualsiasi sito web, i server che lo distribuiscono (Vercel e Supabase) registrano dati tecnici come l\'indirizzo IP e l\'ora di accesso, per la sicurezza e il corretto funzionamento del sito.',
     { heading: 'Per quanto tempo conserviamo i dati' },
     'Conserviamo i messaggi che ci inviate per il tempo necessario a rispondervi e a proseguire la comunicazione.',
     { heading: 'I vostri diritti' },
-    'Potete chiedere di accedere ai vostri dati, di correggerli o di cancellarli rivolgendovi all\'ufficio parrocchiale. Avete inoltre il diritto di proporre reclamo all\'autorità di controllo competente per la protezione dei dati.',
+    'Potete chiedere di accedere ai vostri dati, di correggerli, di cancellarli o di limitarne il trattamento rivolgendovi all\'ufficio parrocchiale. Poiché la mappa viene caricata sulla base del legittimo interesse, avete anche il diritto di opporvi a tale trattamento. Avete inoltre il diritto di proporre reclamo all\'autorità di controllo competente per la protezione dei dati.',
   ),
   pl: richDocument(
     { heading: 'Kto przetwarza dane' },
     'Administratorem danych jest Parafia św. Marka Ewangelisty, Hercegovačka 157, 21000 Split, Chorwacja, telefon +385 21 367 422. W sprawie swoich danych prosimy kontaktować się z kancelarią parafialną.',
     { heading: 'Czego ta strona nie robi' },
-    'Strona nie używa plików cookie śledzących ani narzędzi analitycznych, nie wyświetla reklam i nie rejestruje, jak się po niej poruszasz. Sama strona nie zapisuje żadnych plików cookie.',
+    'Strona nie używa plików cookie śledzących ani narzędzi analitycznych, nie wyświetla reklam i nie rejestruje, jak się po niej poruszasz. Sama nie zapisuje żadnych plików cookie — jedynym wyjątkiem jest mapa Google na stronie Kontakt, opisana niżej.',
     { heading: 'Gdy się z nami kontaktujesz' },
     'Formularz e-mail: zbieramy imię i nazwisko, adres e-mail oraz treść wiadomości i wykorzystujemy je wyłącznie po to, by odpowiedzieć. Wiadomość trafia do kancelarii parafialnej e-mailem za pośrednictwem usługi Resend.',
     'WhatsApp: jeśli wybierzesz WhatsApp, Twoja wiadomość otworzy się w aplikacji WhatsApp, a dalsza rozmowa toczy się tam, zgodnie z polityką prywatności WhatsApp.',
     { heading: 'Mapa' },
-    'Mapa na stronie Kontakt nie ładuje się sama. Dopiero gdy zdecydujesz się ją wyświetlić, ładuje się z Map Google; Google otrzymuje wtedy Twój adres IP i może zapisać własne pliki cookie zgodnie ze swoją polityką prywatności.',
+    'Strona Kontakt pokazuje mapę dostarczaną przez Google Maps (Google Ireland Limited). Ładuje się razem ze stroną, bez osobnego pytania; podczas ładowania Google otrzymuje Twój adres IP, dane przeglądarki i urządzenia oraz może zapisać własne pliki cookie, zgodnie z własną polityką prywatności (policies.google.com/privacy). Może to oznaczać także przekazanie danych poza Europejski Obszar Gospodarczy, do Stanów Zjednoczonych.',
+    'Mapę ładujemy na podstawie naszego prawnie uzasadnionego interesu (art. 6 ust. 1 lit. f RODO) — aby odwiedzający łatwo odnaleźli kościół i kancelarię parafialną. Jeśli wolisz, by Google nie otrzymał Twoich danych, mapa nie jest konieczna: adres i wskazówki dojazdu są wypisane na tej samej stronie, a przeglądarka lub jej rozszerzenie może zablokować ładowanie mapy.',
     { heading: 'Dane techniczne' },
     'Jak w przypadku każdej strony internetowej, serwery, które ją udostępniają (Vercel i Supabase), rejestrują dane techniczne, takie jak adres IP i czas dostępu, ze względów bezpieczeństwa i dla prawidłowego działania strony.',
     { heading: 'Jak długo przechowujemy dane' },
     'Wiadomości, które do nas wysyłasz, przechowujemy tak długo, jak to konieczne, by odpowiedzieć i kontynuować rozmowę.',
     { heading: 'Twoje prawa' },
-    'Możesz zażądać dostępu do swoich danych, ich sprostowania lub usunięcia, kontaktując się z kancelarią parafialną. Masz też prawo wnieść skargę do właściwego organu nadzorczego ds. ochrony danych osobowych.',
+    'Możesz zażądać dostępu do swoich danych, ich sprostowania, usunięcia lub ograniczenia przetwarzania, kontaktując się z kancelarią parafialną. Ponieważ mapa ładuje się na podstawie prawnie uzasadnionego interesu, masz także prawo wnieść sprzeciw wobec tego przetwarzania. Masz również prawo wnieść skargę do właściwego organu nadzorczego ds. ochrony danych osobowych.',
   ),
 }
 
@@ -1136,7 +1149,7 @@ export const privacyPage: Record<Locale, Doc> = {
     title: 'Zaštita osobnih podataka',
     intro: 'Kako ova mrežna stranica postupa s vašim podacima — kratko i bez sitnih slova.',
     body: privacyBody.hr,
-    updatedAtLabel: '4. studenoga 2026.',
+    updatedAtLabel: '18. prosinca 2026.',
     metaTitle: 'Zaštita osobnih podataka — Župa sv. Marka, Neslanovac',
     metaDescription: 'Koje podatke prikuplja mrežna stranica župe sv. Marka, čemu služe i kome se prosljeđuju.',
   },
@@ -1145,7 +1158,7 @@ export const privacyPage: Record<Locale, Doc> = {
     title: 'Privacy notice',
     intro: 'How this website handles your data — short and without the small print.',
     body: privacyBody.en,
-    updatedAtLabel: '4 November 2026',
+    updatedAtLabel: '18 December 2026',
     metaTitle: 'Privacy notice — St Mark’s Parish, Neslanovac',
     metaDescription: 'What data the St Mark’s Parish website collects, what it is used for and who it is passed to.',
   },
@@ -1154,7 +1167,7 @@ export const privacyPage: Record<Locale, Doc> = {
     title: 'Informativa sulla privacy',
     intro: 'Come questo sito tratta i vostri dati, in breve e senza clausole nascoste.',
     body: privacyBody.it,
-    updatedAtLabel: '4 novembre 2026',
+    updatedAtLabel: '18 dicembre 2026',
     metaTitle: 'Informativa sulla privacy — Parrocchia di San Marco, Neslanovac',
     metaDescription: 'Quali dati raccoglie il sito della Parrocchia di San Marco, a che cosa servono e a chi vengono trasmessi.',
   },
@@ -1163,7 +1176,7 @@ export const privacyPage: Record<Locale, Doc> = {
     title: 'Ochrona danych osobowych',
     intro: 'Jak ta strona postępuje z Twoimi danymi — krótko i bez drobnego druku.',
     body: privacyBody.pl,
-    updatedAtLabel: '4 listopada 2026',
+    updatedAtLabel: '18 grudnia 2026',
     metaTitle: 'Ochrona danych osobowych — Parafia św. Marka, Neslanovac',
     metaDescription: 'Jakie dane zbiera strona Parafii św. Marka, do czego służą i komu są przekazywane.',
   },

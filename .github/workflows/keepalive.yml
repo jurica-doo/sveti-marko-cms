@@ -1,0 +1,81 @@
+# Keeps the Supabase project from being paused for inactivity.
+#
+# Supabase pauses a Free-plan project after roughly a week of too little
+# database activity. A paused project takes the CMS admin down with it and
+# stops the website updating, so this workflow makes one real database read a
+# day and the project never looks idle.
+#
+# It queries the CMS REST API rather than connecting to Postgres directly: that
+# needs no database credentials in a public repository, and it exercises the
+# whole chain — Vercel, Payload, Supabase — so a failure here is worth reading.
+# The endpoint sends `Cache-Control: max-age=0, must-revalidate` and Vercel
+# reports `x-vercel-cache: MISS`, so the request is not served from a cache.
+#
+# When the ping fails the job fails, and GitHub emails the repository owner.
+# That notification is the point as much as the ping is: it is the only
+# monitoring this project has.
+#
+# CAUTION: GitHub disables scheduled workflows in a public repository after 60
+# days with no repository activity, and it emails before doing so. This repo
+# can easily go that long untouched between parish updates. If that mail
+# arrives, re-enable the workflow under Actions, or push any commit. A Vercel
+# cron job on the CMS project is the alternative that does not expire — Hobby
+# allows one run a day, which is enough.
+
+name: Keep Supabase awake
+
+on:
+  schedule:
+    # 07:37 UTC daily. Deliberately not on the hour: GitHub delays scheduled
+    # runs when many fire at once, and may drop them under heavy load. Daily
+    # against a ~7-day pause threshold leaves room for several to be missed.
+    - cron: "37 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Read from the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Query the CMS
+        env:
+          # A global read, so it is a plain SELECT and changes nothing.
+          URL: "https://sveti-marko-cms.vercel.app/api/globals/settings?locale=hr&depth=0"
+        run: |
+          set -uo pipefail
+
+          # Three tries: a cold Vercel function plus a Nano Postgres instance
+          # can be slow, and one timeout should not raise a false alarm.
+          for attempt in 1 2 3; do
+            echo "Attempt $attempt..."
+            code=$(curl -sS -o body.json -w '%{http_code}' --max-time 45 "$URL" || echo "000")
+
+            if [ "$code" = "200" ] && jq -e '.id' body.json >/dev/null 2>&1; then
+              echo "OK — HTTP 200 and the response carries a document id."
+              echo "siteName: $(jq -r '.siteName // "(unset)"' body.json)"
+              exit 0
+            fi
+
+            echo "Failed: HTTP $code"
+            # A Payload or Vercel error page is useful in the log; the body is
+            # public CMS content, so there is nothing here worth hiding.
+            head -c 500 body.json 2>/dev/null || true
+            echo
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "Retrying in 60s..."
+              sleep 60
+            fi
+          done
+
+          echo "::error::Could not read from the CMS after 3 attempts. The Supabase project may be paused, over quota, or the CMS deployment may be broken."
+          exit 1

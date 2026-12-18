@@ -24,9 +24,22 @@
  * Failure is deliberately quiet
  * -----------------------------
  * A save must never fail because the website could not be reached. If the post
- * fails, it is logged and the save stands: the site is then at most one day
- * stale, which is what the fallback window is for. Nothing here is awaited by
- * Payload's response path either, so the office never waits on it.
+ * fails, it is logged and the save stands: the site is then at most an hour
+ * stale, which is what the fallback window is for.
+ *
+ * Why this is awaited
+ * -------------------
+ * The first version fired the request without awaiting it, so the office would
+ * never wait on a slow website. On Vercel that silently did nothing: the
+ * function is frozen the moment the response is sent, so an un-awaited promise
+ * never finishes. The symptom was the worst kind — saves worked, the site
+ * never refreshed, and nothing was logged either way, because the log line
+ * came after the fetch that never completed.
+ *
+ * So it is awaited, and the timeout is short. The document is already
+ * committed before `afterChange` runs, so this only delays the admin panel's
+ * response, by a few hundred milliseconds normally and by at most TIMEOUT_MS
+ * if the site is unreachable.
  */
 
 import { createHmac } from 'crypto'
@@ -49,8 +62,12 @@ function webUrl(): string | null {
   }
 }
 
-/** How long to wait for the site before giving up and letting ISR cover it. */
-const TIMEOUT_MS = 5_000
+/**
+ * How long to wait for the site before giving up and letting ISR cover it.
+ * This is awaited inside the save, so it is also the longest the office can be
+ * kept waiting when the website is down.
+ */
+const TIMEOUT_MS = 3_000
 
 /**
  * Posts the changed slugs to the website. Never throws and never rejects:
@@ -103,31 +120,23 @@ export async function revalidateSite(slugs: string[]): Promise<void> {
   }
 }
 
-/**
- * Fired without awaiting, so a slow or sleeping website cannot hold up the
- * admin panel. `void` is the point, not an oversight.
- */
-function fireAndForget(slugs: string[]): void {
-  void revalidateSite(slugs)
-}
-
 /** `afterChange` for a collection: refreshes that collection's pages. */
 export function revalidateCollection(slug: string): CollectionAfterChangeHook {
-  return () => {
-    fireAndForget([slug])
+  return async () => {
+    await revalidateSite([slug])
   }
 }
 
 /** `afterDelete` for a collection — a removed document changes pages too. */
 export function revalidateCollectionDelete(slug: string): CollectionAfterDeleteHook {
-  return () => {
-    fireAndForget([slug])
+  return async () => {
+    await revalidateSite([slug])
   }
 }
 
 /** `afterChange` for a global. */
 export function revalidateGlobal(slug: string): GlobalAfterChangeHook {
-  return () => {
-    fireAndForget([slug])
+  return async () => {
+    await revalidateSite([slug])
   }
 }

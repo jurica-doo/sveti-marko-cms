@@ -107,7 +107,14 @@ export async function revalidateSite(slugs: string[]): Promise<void> {
     })
 
     if (!res.ok) {
-      console.error(`Revalidate failed (${slugs.join(', ')}): HTTP ${res.status}`)
+      // The reason matters and is cheap to carry: "bad signature" means the
+      // two REVALIDATE_SECRETs differ, "stale" means the clocks are far apart,
+      // "not configured" means the website has no secret at all. Without it a
+      // 401 is indistinguishable between those.
+      const detail = await res.text().catch(() => '')
+      console.error(
+        `Revalidate failed (${slugs.join(', ')}): HTTP ${res.status} ${detail.slice(0, 200)}`,
+      )
       return
     }
 

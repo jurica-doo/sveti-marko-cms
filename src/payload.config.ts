@@ -1,7 +1,13 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import {
+  revalidateCollection,
+  revalidateCollectionDelete,
+  revalidateGlobal,
+} from './hooks/revalidate'
 import path from 'path'
 import { buildConfig } from 'payload'
+import type { CollectionConfig, GlobalConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 import { s3Storage } from '@payloadcms/storage-s3'
@@ -44,6 +50,52 @@ const selfOrigins = [
 
 const corsOrigins = [...new Set([...parseOrigins(process.env.CORS_ORIGIN), ...selfOrigins])]
 const csrfOrigins = [...new Set([...parseOrigins(process.env.CSRF_ORIGIN), ...selfOrigins])]
+
+/**
+ * Attaches the "tell the website to refresh" hooks to everything the site
+ * actually reads.
+ *
+ * Done here rather than in each of the fourteen collection and global files:
+ * the rule is the same for all of them, and a new collection should not be
+ * able to forget it. Any hooks a file already declares are kept — these are
+ * appended, never substituted.
+ *
+ * `users` is excluded on purpose. It is the only collection the website never
+ * reads, and an editor signing in or changing their password should not
+ * rebuild the site.
+ */
+const NOT_CONTENT = new Set([Users.slug])
+
+const withRevalidation = {
+  collections: (collections: CollectionConfig[]): CollectionConfig[] =>
+    collections.map((collection) =>
+      NOT_CONTENT.has(collection.slug)
+        ? collection
+        : {
+            ...collection,
+            hooks: {
+              ...collection.hooks,
+              afterChange: [
+                ...(collection.hooks?.afterChange ?? []),
+                revalidateCollection(collection.slug),
+              ],
+              afterDelete: [
+                ...(collection.hooks?.afterDelete ?? []),
+                revalidateCollectionDelete(collection.slug),
+              ],
+            },
+          },
+    ),
+
+  globals: (globals: GlobalConfig[]): GlobalConfig[] =>
+    globals.map((global) => ({
+      ...global,
+      hooks: {
+        ...global.hooks,
+        afterChange: [...(global.hooks?.afterChange ?? []), revalidateGlobal(global.slug)],
+      },
+    })),
+}
 
 export default buildConfig({
   admin: {
@@ -124,16 +176,16 @@ export default buildConfig({
     },
   },
 
-  collections: [
+  collections: withRevalidation.collections([
     Users,
     MediaImages,
     MediaVideos,
     News,
     NewsCategories,
     UsefulLinks,
-  ],
+  ]),
 
-  globals: [
+  globals: withRevalidation.globals([
     Settings,
     Schedule,
     HomePage,
@@ -142,7 +194,7 @@ export default buildConfig({
     AboutPage,
     ContactPage,
     PrivacyPage,
-  ],
+  ]),
 
   /*
    * Nothing uses GraphQL: the website reads the REST API and the admin panel
